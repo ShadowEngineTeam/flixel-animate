@@ -4,7 +4,6 @@ import flixel.FlxG;
 import openfl.display.BitmapData;
 import openfl.display.BlendMode;
 import openfl.display.GraphicsShader;
-import openfl.display.OpenGLRenderer;
 import openfl.display.Shader;
 import openfl.display.ShaderInput;
 import openfl.display.ShaderParameter;

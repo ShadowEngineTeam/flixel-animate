@@ -180,17 +180,6 @@ class FilterRenderer
 
 		// BGFX has readTexture but it's async and doesn't give results until a frame later or so
 		// So for now there's no proper way to read back the graphics to the CPU for software filtering...
-		if (context.isOpenGL)
-		{
-			var gl = renderer.__gl;
-			var renderBuffer = bmp.getTexture(context);
-
-			@:privateAccess
-			gl.readPixels(0, 0, bmp.width, bmp.height, renderBuffer.__format, gl.UNSIGNED_BYTE, bmp.image.data);
-			bmp.image.version = 0;
-			bmp.__textureVersion = -1;
-		}
-
 		(cacheRTT != null) ? context.setRenderToTexture(cacheRTT, cacheRTTDepthStencil, cacheRTTAntiAlias,
 			cacheRTTSurfaceSelector) : context.setRenderToBackBuffer();
 
@@ -414,17 +403,6 @@ class FilterRenderer
 		}
 		// #end
 
-		if (renderer.__context3D.isOpenGL)
-		{
-			var gl = renderer.__gl;
-			var renderBuffer = bitmap.getTexture(renderer.__context3D);
-
-			@:privateAccess
-			gl.readPixels(0, 0, bitmap.width, bitmap.height, renderBuffer.__format, gl.UNSIGNED_BYTE, bitmap.image.data);
-			bitmap.image.version = 0;
-			bitmap.__textureVersion = -1;
-		}
-
 		// #if !desktop
 		for (filter in filters)
 		{
@@ -502,15 +480,6 @@ class FilterRenderer
 		target.__renderTransform.identity();
 		renderer.__renderFilterPass(bitmap, shader, true);
 
-		if (renderer.__context3D.isOpenGL)
-		{
-			var gl = renderer.__gl;
-			var renderBuffer = target.getTexture(renderer.__context3D);
-
-			gl.readPixels(0, 0, target.width, target.height, renderBuffer.__format, gl.UNSIGNED_BYTE, target.image.data);
-			target.image.version = 0;
-			target.__textureVersion = -1;
-		}
 	}
 
 	static var renderer(get, null):Context3DRenderer;
