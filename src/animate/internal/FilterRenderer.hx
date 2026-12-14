@@ -169,7 +169,7 @@ class FilterRenderer
 		var bounds = gfx.__bounds;
 		var width = Math.ceil(bounds.width);
 		var height = Math.ceil(bounds.height);
-		var bmp = (context.isBGFX) ? BitmapData.fromTexture(context.createRectangleTexture(width, height, RGBA, true),
+		var bmp = (context.bgfx != null) ? BitmapData.fromTexture(context.createRectangleTexture(width, height, RGBA, true),
 			false) : new BitmapData(width, height, true, 0);
 
 		renderer.__worldTransform.translate(-bounds.x, -bounds.y);

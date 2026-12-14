@@ -159,12 +159,13 @@ class FlxAnimate extends FlxSprite
 	override function set_frames(frames:FlxFramesCollection):FlxFramesCollection
 	{
 		isAnimate = (frames != null) && (frames is FlxAnimateFrames);
+		final sameAtlas:Bool = isAnimate && library == frames;
 
 		var resultFrames = super.set_frames(frames);
 
 		if (isAnimate)
 		{
-			if (library != null) library.decrementUseCount();
+			if (!sameAtlas && library != null) library.decrementUseCount();
 
 			library = cast frames;
 			timeline = library.timeline;
@@ -172,7 +173,7 @@ class FlxAnimate extends FlxSprite
 			set_applyStageMatrix(curApplyStageMatrix); // Update timeline bounds
 			resetHelpers();
 
-			library.incrementUseCount();
+			if (!sameAtlas) library.incrementUseCount();
 		}
 		else
 		{
