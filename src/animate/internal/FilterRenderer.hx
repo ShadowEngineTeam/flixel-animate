@@ -339,7 +339,7 @@ class FilterRenderer
 		var _filterBmp1:BitmapData = null;
 		var _filterBmp2:BitmapData = null;
 
-		#if desktop
+		// #if desktop
 		var needsSecondBitmap:Bool = false;
 		var needsPreserveObject:Bool = false;
 
@@ -359,7 +359,7 @@ class FilterRenderer
 
 		if (needsPreserveObject)
 			_filterBmp2 = new BitmapData(_filterBmp1.width, _filterBmp1.height, true, 0);
-		#end
+		// #end
 
 		return __applyFilter(target, _filterBmp1, _filterBmp2, bitmap, filters, point);
 	}
@@ -403,14 +403,6 @@ class FilterRenderer
 		{
 			if (filter != null)
 				bitmap = __renderGpuFilter(filter, bitmap, bitmap2, bitmap3);
-		}
-		// #end
-
-		// #if !desktop
-		for (filter in filters)
-		{
-			if (filter != null)
-				bitmap = __renderCpuFilter(filter, bitmap, point);
 		}
 		// #end
 
