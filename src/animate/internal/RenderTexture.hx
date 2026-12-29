@@ -26,6 +26,9 @@ import openfl.display3D.Context3DBlendTarget;
 @:access(openfl.geom.ColorTransform)
 class RenderTexture implements IFlxDestroyable
 {
+	/** Every symbol has its own size: how many of them stay in GPU memory. */
+	static inline final MAX_BITMAPS:Int = 4;
+
 	public var antialiasing:Bool = false;
 	public var graphic:FlxGraphic;
 	public var graphicKey:String = '';
@@ -83,12 +86,7 @@ class RenderTexture implements IFlxDestroyable
 		}
 
 		if (_bitmaps != null)
-			for (bitmap in _bitmaps.iterator())
-			{
-				if (bitmap.__texture != null)
-					bitmap.__texture.dispose();
-				bitmap.dispose();
-			}
+			_disposeBitmaps();
 
 		_bitmaps = null;
 		_currentBitmap = null;
@@ -178,6 +176,17 @@ class RenderTexture implements IFlxDestroyable
 		}
 	}
 
+	function _disposeBitmaps():Void
+	{
+		for (bitmap in _bitmaps.iterator())
+		{
+			if (bitmap.__texture != null)
+				bitmap.__texture.dispose();
+			bitmap.dispose();
+		}
+		_bitmaps.clear();
+	}
+
 	function _prepareTexture(width:Int, height:Int):Void
 	{
 		var requireTexture = _currentBitmap == null || (_currentBitmap.width != width || _currentBitmap.height != height);
@@ -187,7 +196,12 @@ class RenderTexture implements IFlxDestroyable
 		final id:String = Std.string(width) + 'x' + Std.string(height);
 
 		if (!_bitmaps.exists(id))
+		{
+			if (Lambda.count(_bitmaps) >= MAX_BITMAPS)
+				_disposeBitmaps();
+
 			_bitmaps.set(id, BitmapData.fromTexture(FlxG.stage.context3D.createRectangleTexture(width, height, BGRA, true)));
+		}
 
 		_currentBitmap = _bitmaps.get(id);
 
