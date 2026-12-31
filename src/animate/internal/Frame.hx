@@ -343,7 +343,24 @@ class Frame implements IFlxDestroyable
 		var jsonColor = frame.C;
 		if (jsonColor != null)
 		{
-			setColorTransform(jsonColor.RM, jsonColor.GM, jsonColor.BM, jsonColor.AM, jsonColor.RO, jsonColor.GO, jsonColor.BO, jsonColor.AO);
+			// Every kind of effect only has its own values, the same as in SymbolInstance
+			switch (jsonColor.M)
+			{
+				case "AD" | "Advanced":
+					setColorTransform(jsonColor.RM, jsonColor.GM, jsonColor.BM, jsonColor.AM, jsonColor.RO, jsonColor.GO, jsonColor.BO, jsonColor.AO);
+				case "CA" | "Alpha":
+					setColorTransform(1.0, 1.0, 1.0, jsonColor.AM, 0.0, 0.0, 0.0, 0.0);
+				case "CBRT" | "Brightness":
+					final brightness:Float = jsonColor.BRT;
+					final colorMult:Float = 1.0 - Math.abs(brightness);
+					final colorOff:Float = brightness >= 0.0 ? brightness * 255.0 : 0.0;
+					setColorTransform(colorMult, colorMult, colorMult, 1.0, colorOff, colorOff, colorOff, 0.0);
+				case "T" | "Tint":
+					final tint:FlxColor = FlxColor.fromString(jsonColor.TC);
+					final tintMult:Float = jsonColor.TM;
+					final mult:Float = 1.0 - tintMult;
+					setColorTransform(mult, mult, mult, 1.0, tint.red * tintMult, tint.green * tintMult, tint.blue * tintMult, 0.0);
+			}
 		}
 	}
 
@@ -492,9 +509,23 @@ class Frame implements IFlxDestroyable
 
 	public function draw(camera:FlxCamera, currentFrame:Int, parentMatrix:FlxMatrix, ?command:AnimateDrawCommand)
 	{
-		if (command != null)
-			command.prepareFrameCommand(this);
+		if (command == null)
+		{
+			_draw(camera, currentFrame, parentMatrix);
+			return;
+		}
 
+		// The layers after this one use the same command
+		final transform:Null<ColorTransform> = command.transform;
+		final blend:Null<BlendMode> = command.blend;
+		command.prepareFrameCommand(this);
+		_draw(camera, currentFrame, parentMatrix, command);
+		command.transform = transform;
+		command.blend = blend;
+	}
+
+	function _draw(camera:FlxCamera, currentFrame:Int, parentMatrix:FlxMatrix, ?command:AnimateDrawCommand):Void
+	{
 		if (_dirty)
 		{
 			if (layer != null)
